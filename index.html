@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ARCHON VALET ASSISTANT</title>
+<style>
+:root{
+  --bg:#070605;--panel:#100e0a;--panel2:#171410;--line:#2b2417;--line2:#453a22;
+  --gold:#c9a227;--gold2:#e8c766;--gold3:#8a6d14;--ink:#f3ead2;--muted:#b8ab8a;--dim:#8d8168;
+  --red:#e0654f;--green:#7fc97f;--amber:#e0a83e;--blue:#8fb8d8;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 500px at 50% -120px,#241b08 0%,var(--bg) 55%);color:var(--ink);
+  font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:42px;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 90px}
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;padding:10px 0 14px;border-bottom:1px solid var(--line)}
+.brand h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,5vw,40px);letter-spacing:.14em;margin:0;color:var(--gold2);font-weight:700}
+.brand h1 span{color:var(--ink)}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:620px;line-height:1.45}
+.law{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);background:rgba(201,162,39,.08);color:var(--gold2);border-radius:999px;padding:7px 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.chip b{color:var(--ink)}
+.demo{margin:14px 0 0;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(201,162,39,.12),rgba(201,162,39,.04));
+  border-radius:var(--radius);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.demo p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5;max-width:760px}
+.demo strong{color:var(--gold2);letter-spacing:.06em}
+/* command */
+.cmd{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.cmd label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:8px}
+.cmdrow{display:flex;gap:8px;flex-wrap:wrap}
+.cmdrow input{flex:1 1 260px;background:#0a0906;border:1px solid var(--line2);border-radius:10px;padding:12px 14px;min-height:48px}
+.cmdrow input:focus,textarea:focus,select:focus,input:focus{outline:2px solid var(--gold3);outline-offset:1px}
+.hints{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hint{background:#0a0906;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 11px;font-size:12.5px;min-height:36px}
+.hint:hover{border-color:var(--gold3);color:var(--gold2)}
+.cmdout{display:none;margin-top:12px;background:#0a0906;border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;line-height:1.55;font-size:14px;color:var(--ink)}
+.cmdout.show{display:block}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:left;width:100%}
+.kpi:hover{border-color:var(--gold3)}
+.kpi .n{font-family:Georgia,serif;font-size:32px;color:var(--gold2);line-height:1}
+.kpi .l{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:7px;line-height:1.4}
+.kpi.alert .n{color:var(--red)}
+/* nav */
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px;position:sticky;top:0;z-index:20;background:rgba(7,6,5,.94);padding:10px 0;backdrop-filter:blur(6px)}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:10px 15px;font-size:14px;min-height:44px}
+.tab[aria-selected="true"]{background:linear-gradient(180deg,#d9b544,#a8841c);color:#141003;font-weight:700;border-color:#d9b544}
+.tab .bdg{display:inline-block;min-width:20px;text-align:center;background:#00000033;border-radius:999px;padding:1px 6px;margin-left:6px;font-size:12px}
+section.panel{display:none}
+section.panel.active{display:block}
+.sec-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 12px}
+.sec-head h2{font-family:Georgia,serif;font-size:24px;margin:0;letter-spacing:.04em}
+.sec-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;max-width:680px;line-height:1.5}
+/* buttons */
+.btn{background:linear-gradient(180deg,#d9b544,#a8841c);color:#141003;border:1px solid #d9b544;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--gold2);border-color:var(--line2);font-weight:600}
+.btn.ghost:hover{border-color:var(--gold)}
+.btn.small{padding:7px 12px;font-size:13px;min-height:40px}
+.btn.danger{background:transparent;color:var(--red);border-color:#5a2c22;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.rowbtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+/* cards */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px}
+.card.exception{border-color:#6b3a1e}
+.card.overdue{border-color:#6b2d22}
+.card h3{margin:0;font-size:16.5px;line-height:1.35}
+.card .meta{color:var(--dim);font-size:12.5px;margin-top:5px;line-height:1.5}
+.card .body{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 0;white-space:pre-wrap}
+.card .draftbox{background:#0a0906;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;white-space:pre-wrap;font-size:14px;line-height:1.6;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{font-size:11px;letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--line2);border-radius:999px;padding:4px 9px;color:var(--muted)}
+.tag.routine{color:var(--green);border-color:#2e4a2e}
+.tag.exception{color:var(--amber);border-color:#5c451a}
+.tag.overdue,.tag.unpaid{color:var(--red);border-color:#5a2c22}
+.tag.paid,.tag.approved,.tag.sent,.tag.done{color:var(--green);border-color:#2e4a2e}
+.tag.pending,.tag.draft,.tag.open,.tag.due{color:var(--gold2)}
+.empty{border:1px dashed var(--line2);border-radius:var(--radius);padding:26px 18px;text-align:center;color:var(--muted);line-height:1.6}
+.empty b{color:var(--gold2);display:block;font-family:Georgia,serif;font-size:18px;margin-bottom:6px}
+/* forms */
+.addform{display:none;background:var(--panel2);border:1px solid var(--line2);border-radius:var(--radius);padding:15px;margin-bottom:14px}
+.addform.show{display:block}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold)}
+.field input,.field select,.field textarea{background:#0a0906;border:1px solid var(--line2);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+.field textarea{min-height:84px;resize:vertical;line-height:1.5}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fbtn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px;min-height:40px}
+.fbtn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2);background:rgba(201,162,39,.1)}
+/* brief */
+.briefbox{background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);padding:18px}
+.briefbox pre{margin:0;white-space:pre-wrap;font-family:Georgia,serif;font-size:16px;line-height:1.75;color:var(--ink)}
+.split{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:start}
+.log{list-style:none;margin:0;padding:0}
+.log li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted);line-height:1.5}
+.log li:last-child{border-bottom:0}
+.log b{color:var(--gold2);font-weight:600}
+h3.sub{font-family:Georgia,serif;font-size:18px;margin:0 0 8px;color:var(--gold2)}
+.note{font-size:13px;color:var(--dim);line-height:1.6;margin-top:10px}
+/* toast */
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#1d180d;border:1px solid var(--gold3);color:var(--ink);border-radius:12px;padding:13px 18px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,560px);text-align:center;box-shadow:0 12px 40px #000c}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;color:var(--dim);font-size:13px;line-height:1.7}
+footer b{color:var(--gold2)}
+@media(max-width:820px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .grid,.split{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  nav.tabs{flex-wrap:wrap;position:static}
+  .tab{flex:1 1 auto;text-align:center;padding:10px 8px;font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>ARCHON <span>VALET</span></h1>
+      <p>The sovereign owner-assistant console for <b style="color:var(--gold2)">Demo Owner</b>. It sorts, drafts, nudges, and chases — <b style="color:var(--gold2)">you hold every decision</b>. Nothing sends without your approval. Works fully offline. No rent, no account, no outside server.</p>
+    </div>
+    <div class="law">
+      <span class="chip"><b>Approval</b> per send</span>
+      <span class="chip"><b>Offline</b> on this device</span>
+      <span class="chip"><b>(555) 010-0100</b></span>
+      <span class="chip"><b>demo@example.com</b></span>
+    </div>
+  </header>
+
+  <div class="demo">
+    <p><strong>Demo Owner — REAL BUSINESS SEED.</strong> Free Sovereignty Audit + 15-min Bottleneck Check · $497 Diagnostic · $1,497 Sprint · $1,000/mo Retainer (cap 5) · Academy $149 tiers / $449 Full · Grimoire · Digital Codex $27. Funnel: Audit → Grimoire → Codex → Academy → store → direct contact. <b style="color:var(--gold2)">TO-FILL</b> entries are pipeline placeholders, not clients. Demo Plumbing Co + Alex &amp; Bros outreach is sent and awaiting reply. Data lives only on this device — fully offline, approval per send is law.</p>
+    <div class="rowbtns" style="margin:0">
+      <button class="btn ghost small" id="btnExport">Export JSON</button>
+      <button class="btn ghost small" id="btnImport">Import JSON</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      <button class="btn ghost small" id="btnReset">Reset to real seed</button>
+      <button class="btn danger small" id="btnClear">Clear all</button>
+    </div>
+  </div>
+
+  <div class="demo" id="notifyBar">
+    <p><strong>NOTIFICATIONS — LOCAL ONLY.</strong> <span id="notifyStatus">Daily brief (9:00 AM), appointment reminders, approvals waiting, and overdue quotes/invoices. No server, no internet.</span></p>
+    <div class="rowbtns" style="margin:0;align-items:center">
+      <label style="display:flex;gap:7px;align-items:center;color:var(--gold2);font-size:13.5px;min-height:40px"><input type="checkbox" id="notifyToggle" checked style="width:20px;height:20px;accent-color:#c9a227"> On</label>
+      <button class="btn ghost small" id="btnNotifyEnable">Enable notifications</button>
+      <button class="btn ghost small" id="btnNotifyTest">Test notification</button>
+    </div>
+  </div>
+
+  <!-- TEXT ASSISTANT -->
+  <div class="cmd">
+    <label for="cmdInput">Text your valet — command line</label>
+    <div class="cmdrow">
+      <input id="cmdInput" type="text" autocomplete="off" placeholder='Try:  brief   ·   exceptions   ·   overdue   ·   add inquiry: TO-FILL name | AUDIT — I want the free Sovereignty Audit'>
+      <button class="btn" id="btnCmd">Run</button>
+    </div>
+    <div class="hints">
+      <button class="hint" data-cmd="brief">Daily brief</button>
+      <button class="hint" data-cmd="exceptions">Exceptions needing me</button>
+      <button class="hint" data-cmd="overdue">What is overdue?</button>
+      <button class="hint" data-cmd="drafts">Drafts awaiting approval</button>
+      <button class="hint" data-cmd="money">Money outstanding</button>
+      <button class="hint" data-cmd="help">All commands</button>
+    </div>
+    <div class="cmdout" id="cmdOut" aria-live="polite"></div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis" id="kpis"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Valet sections">
+    <button class="tab" role="tab" data-tab="brief" aria-selected="true">Daily Brief</button>
+    <button class="tab" role="tab" data-tab="inbox" aria-selected="false">Inbox<span class="bdg" id="bdgInbox">0</span></button>
+    <button class="tab" role="tab" data-tab="drafts" aria-selected="false">Draft Queue<span class="bdg" id="bdgDrafts">0</span></button>
+    <button class="tab" role="tab" data-tab="quotes" aria-selected="false">Quotes<span class="bdg" id="bdgQuotes">0</span></button>
+    <button class="tab" role="tab" data-tab="appts" aria-selected="false">Appointments<span class="bdg" id="bdgAppts">0</span></button>
+    <button class="tab" role="tab" data-tab="invoices" aria-selected="false">Invoices<span class="bdg" id="bdgInvoices">0</span></button>
+    <button class="tab" role="tab" data-tab="reviews" aria-selected="false">Reviews<span class="bdg" id="bdgReviews">0</span></button>
+    <button class="tab" role="tab" data-tab="rules" aria-selected="false">Decision Rules</button>
+  </nav>
+
+  <!-- BRIEF -->
+  <section class="panel active" id="panel-brief">
+    <div class="sec-head">
+      <div><h2>Daily Brief</h2><p>One page, generated from your book right now: what needs your judgment, what is overdue, what is waiting on your yes.</p></div>
+      <div class="rowbtns" style="margin:0">
+        <button class="btn" id="btnBrief">Generate brief</button>
+        <button class="btn ghost" id="btnBriefCopy">Copy brief</button>
+        <button class="btn ghost" id="btnBriefDl">Download .txt</button>
+      </div>
+    </div>
+    <div class="split">
+      <div class="briefbox"><pre id="briefText"></pre></div>
+      <div class="card">
+        <h3 class="sub">Valet log</h3>
+        <ul class="log" id="logList"></ul>
+        <p class="note">Every approval, rejection, and manual send is recorded here. The valet never sends on its own — “Mark sent” is your confirmation that you sent it yourself.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INBOX -->
+  <section class="panel" id="panel-inbox">
+    <div class="sec-head">
+      <div><h2>Inbox — Routine vs Exception</h2><p>Routine inquiries follow your rules and get a drafted reply. Exceptions stop and wait for your judgment. Classification is keyword-driven by your Decision Rules.</p></div>
+      <button class="btn" data-toggle="formInquiry">+ Add inquiry</button>
+    </div>
+    <form class="addform" id="formInquiry">
+      <div class="fgrid">
+        <div class="field"><label>From (name)</label><input name="name" required placeholder="e.g. TO-FILL — name from DM AUDIT"></div>
+        <div class="field"><label>Channel</label><select name="channel"><option>Email</option><option>Text</option><option>Phone</option><option>Web form</option><option>DM / Social</option><option>Referral</option></select></div>
+        <div class="field full"><label>Message</label><textarea name="message" required placeholder="Paste or type the inquiry exactly as it came in…"></textarea></div>
+      </div>
+      <div class="rowbtns"><button class="btn" type="submit">Add &amp; classify</button><button class="btn ghost" type="button" data-toggle="formInquiry">Cancel</button></div>
+    </form>
+    <div class="filters" id="inboxFilters">
+      <button class="fbtn" data-f="open" aria-pressed="true">Open</button>
+      <button class="fbtn" data-f="routine" aria-pressed="false">Routine</button>
+      <button class="fbtn" data-f="exception" aria-pressed="false">Exceptions</button>
+      <button class="fbtn" data-f="all" aria-pressed="false">All</button>
+    </div>
+    <div class="grid" id="inboxList"></div>
+  </section>
+
+  <!-- DRAFTS -->
+  <section class="panel" id="panel-drafts">
+    <div class="sec-head">
+      <div><h2>Draft Queue — Approve / Edit / Reject</h2><p>Every outbound message waits here. Approve it, edit it first, or reject it. Approved drafts are copied by you into email or text — the valet has no send button of its own.</p></div>
+      <button class="btn ghost" id="btnDraftAll">Draft all routine replies</button>
+    </div>
+    <div class="filters" id="draftFilters">
+      <button class="fbtn" data-f="pending" aria-pressed="true">Awaiting approval</button>
+      <button class="fbtn" data-f="approved" aria-pressed="false">Approved — ready to send</button>
+      <button class="fbtn" data-f="all" aria-pressed="false">All</button>
+    </div>
+    <div class="grid" id="draftList"></div>
+  </section>
+
+  <!-- QUOTES -->
+  <section class="panel" id="panel-quotes">
+    <div class="sec-head">
+      <div><h2>Quote Follow-Up Tracker</h2><p>Quotes that go quiet get a nudge draft on your schedule — first nudge after the days set in your rules, then every interval after.</p></div>
+      <button class="btn" data-toggle="formQuote">+ Add quote</button>
+    </div>
+    <form class="addform" id="formQuote">
+      <div class="fgrid">
+        <div class="field"><label>Client</label><input name="client" required placeholder="Client name"></div>
+        <div class="field"><label>Job</label><input name="job" required placeholder="e.g. $497 Diagnostic"></div>
+        <div class="field"><label>Amount ($)</label><input name="amount" type="number" min="0" step="0.01" required placeholder="250"></div>
+        <div class="field"><label>Date sent</label><input name="sent" type="date" required></div>
+      </div>
+      <div class="rowbtns"><button class="btn" type="submit">Add quote</button><button class="btn ghost" type="button" data-toggle="formQuote">Cancel</button></div>
+    </form>
+    <div class="grid" id="quoteList"></div>
+  </section>
+
+  <!-- APPOINTMENTS -->
+  <section class="panel" id="panel-appts">
+    <div class="sec-head">
+      <div><h2>Appointment Reminders</h2><p>Bottleneck Checks, Diagnostics, and Sprint sessions with one-tap reminder drafts. Confirm, complete, or mark no-show; completed work feeds the review queue.</p></div>
+      <button class="btn" data-toggle="formAppt">+ Add appointment</button>
+    </div>
+    <form class="addform" id="formAppt">
+      <div class="fgrid">
+        <div class="field"><label>Client</label><input name="client" required placeholder="Client name"></div>
+        <div class="field"><label>Job</label><input name="job" required placeholder="e.g. 15-min Bottleneck Check"></div>
+        <div class="field"><label>Date</label><input name="date" type="date" required></div>
+        <div class="field"><label>Time</label><input name="time" type="time" value="09:00"></div>
+      </div>
+      <div class="rowbtns"><button class="btn" type="submit">Add appointment</button><button class="btn ghost" type="button" data-toggle="formAppt">Cancel</button></div>
+    </form>
+    <div class="grid" id="apptList"></div>
+  </section>
+
+  <!-- INVOICES -->
+  <section class="panel" id="panel-invoices">
+    <div class="sec-head">
+      <div><h2>Invoice Tracker</h2><p>Unpaid invoices age in plain sight. Past your chase threshold, the valet drafts the polite-but-firm follow-up for your approval.</p></div>
+      <button class="btn" data-toggle="formInvoice">+ Add invoice</button>
+    </div>
+    <form class="addform" id="formInvoice">
+      <div class="fgrid">
+        <div class="field"><label>Client</label><input name="client" required placeholder="Client name"></div>
+        <div class="field"><label>For</label><input name="job" required placeholder="e.g. $497 Diagnostic"></div>
+        <div class="field"><label>Amount ($)</label><input name="amount" type="number" min="0" step="0.01" required placeholder="180"></div>
+        <div class="field"><label>Due date</label><input name="due" type="date" required></div>
+      </div>
+      <div class="rowbtns"><button class="btn" type="submit">Add invoice</button><button class="btn ghost" type="button" data-toggle="formInvoice">Cancel</button></div>
+    </form>
+    <div class="grid" id="invoiceList"></div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="panel" id="panel-reviews">
+    <div class="sec-head">
+      <div><h2>Review Requests</h2><p>Finished jobs become review asks after the delay in your rules. Draft, approve, send it yourself, mark it asked.</p></div>
+      <button class="btn" data-toggle="formReview">+ Add completed job</button>
+    </div>
+    <form class="addform" id="formReview">
+      <div class="fgrid">
+        <div class="field"><label>Client</label><input name="client" required placeholder="Client name"></div>
+        <div class="field"><label>Job completed</label><input name="job" required placeholder="e.g. $1,497 Sprint"></div>
+        <div class="field"><label>Completed date</label><input name="done" type="date" required></div>
+      </div>
+      <div class="rowbtns"><button class="btn" type="submit">Add to review queue</button><button class="btn ghost" type="button" data-toggle="formReview">Cancel</button></div>
+    </form>
+    <div class="grid" id="reviewList"></div>
+  </section>
+
+  <!-- RULES -->
+  <section class="panel" id="panel-rules">
+    <div class="sec-head">
+      <div><h2>Decision Rules</h2><p>Your rules, your words. The valet classifies and drafts from these — change them and re-classify the inbox to see the machine obey.</p></div>
+    </div>
+    <form id="formRules">
+      <div class="split">
+        <div class="card">
+          <h3 class="sub">Identity &amp; voice</h3>
+          <div class="fgrid">
+            <div class="field"><label>Business name</label><input name="business" required></div>
+            <div class="field"><label>Owner name (sign-off)</label><input name="owner" required></div>
+            <div class="field"><label>Unified phone (on every draft)</label><input name="phone"></div>
+            <div class="field"><label>Unified email (on every draft)</label><input name="email"></div>
+            <div class="field"><label>Delivery</label><input name="area"></div>
+            <div class="field"><label>Availability</label><input name="hours"></div>
+            <div class="field full"><label>Offers — the ladder (shown in the brief)</label><textarea name="offers"></textarea></div>
+            <div class="field full"><label>Funnel map (on every draft)</label><input name="funnel"></div>
+            <div class="field full"><label>Standard routine reply (use {name} and {business})</label><textarea name="routineReply"></textarea></div>
+            <div class="field full"><label>Review link (optional, pasted into review drafts)</label><input name="reviewLink" placeholder="TO-FILL — paste review link when ready"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="sub">Thresholds &amp; triggers</h3>
+          <div class="fgrid">
+            <div class="field"><label>Quote nudge after (days)</label><input name="quoteNudgeDays" type="number" min="1" max="90"></div>
+            <div class="field"><label>Invoice chase after due (days)</label><input name="invoiceChaseDays" type="number" min="0" max="90"></div>
+            <div class="field"><label>Review ask after job (days)</label><input name="reviewDelayDays" type="number" min="0" max="90"></div>
+            <div class="field"><label>Reminder lead (hours before)</label><input name="reminderLeadHours" type="number" min="1" max="168"></div>
+            <div class="field full"><label>Routine keywords (comma separated)</label><textarea name="routineKeys" style="min-height:64px"></textarea></div>
+            <div class="field full"><label>Exception keywords — always escalate to owner</label><textarea name="exceptionKeys" style="min-height:64px"></textarea></div>
+          </div>
+        </div>
+      </div>
+      <div class="rowbtns">
+        <button class="btn" type="submit">Save rules</button>
+        <button class="btn ghost" type="button" id="btnReclassify">Re-classify open inbox with these rules</button>
+      </div>
+      <p class="note">Decision law — ROUTINE: Audit/Bottleneck booking, listed-offer prices ($497 / $1,497 / $1,000/mo / Academy / Codex $27), availability, reschedule, confirm. EXCEPTION (always Demo Owner): discount, negotiation, custom price, refund, legal, complaint, guarantee, partnership, contract. If an exception keyword matches, it escalates — even if a routine keyword also matches. Unknown inquiries escalate too. The valet never guesses with your name on it, and nothing sends without approval.</p>
+    </form>
+
+    <div class="card" style="margin-top:14px">
+      <h3 class="sub">Bring your book in — no integrations, no rent</h3>
+      <p class="body" style="margin-top:0">Hosted assistants plug into your Gmail, calendar, and accounting and charge monthly for the privilege. The sovereign way: paste lines in, the valet files them locally. One per line, fields separated by <b>|</b>.</p>
+      <div class="fgrid" style="margin-top:12px">
+        <div class="field full"><label>Import type</label>
+          <select id="importType">
+            <option value="inquiry">Inquiries — Name | message</option>
+            <option value="quote">Quotes — Client | job | amount | YYYY-MM-DD sent</option>
+            <option value="appt">Appointments — Client | job | YYYY-MM-DD | HH:MM</option>
+            <option value="invoice">Invoices — Client | for | amount | YYYY-MM-DD due</option>
+          </select>
+        </div>
+        <div class="field full"><label>Paste lines</label><textarea id="importText" placeholder="TO-FILL name | AUDIT — I want the free Sovereignty Audit&#10;TO-FILL name | How much is the $497 Diagnostic?"></textarea></div>
+      </div>
+      <div class="rowbtns"><button class="btn" id="btnPasteImport">Import lines</button></div>
+    </div>
+  </section>
+
+  <footer>
+    <b>ARCHON VALET ASSISTANT</b> — Demo Owner sovereign build. Decision rights first. Bottleneck second. Tools last.<br>
+    (555) 010-0100 · demo@example.com · Funnel: Audit → Grimoire → Codex → Academy → store → direct contact.<br>
+    Offline and local-first: your book stays on this device. Export JSON to back it up or move it. Nothing here sends, posts, or charges — approval per send is law.
+  </footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ utilities ============ */
+var LS_KEY = "archon-valet-demo";
+function $(s, r){ return (r||document).querySelector(s); }
+function $all(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function uid(){ return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function todayISO(off){ var d=new Date(); d.setDate(d.getDate()+(off||0)); return d.toISOString().slice(0,10); }
+function parseISO(s){ var p=String(s||"").split("-"); return new Date(+p[0],(+p[1]||1)-1,+p[2]||1); }
+function daysBetween(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); }
+function fmtDate(s){ if(!s) return "—"; return parseISO(s).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function money(n){ return "$"+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2}); }
+function firstName(n){ return String(n||"there").trim().split(/\s+/)[0]; }
+var toastTimer=null;
+function toast(msg){ var t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3200); }
+function copyText(text,msg){
+  function done(){ toast(msg||"Copied. Paste it where it needs to go — you send it."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,function(){ fallback(); }); }
+  else fallback();
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); done(); }
+}
+
+function downloadFile(name,mime,text){
+  if(window.AndroidBridge && AndroidBridge.saveFile){
+    var bytes=new TextEncoder().encode(text), bin="";
+    for(var i=0;i<bytes.length;i+=8192){ bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192)); }
+    AndroidBridge.saveFile(name,mime,btoa(bin));
+    toast("Saved to Downloads/ARCHON-Valet/"+name);
+    return;
+  }
+  var blob=new Blob([text],{type:mime});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  toast("Downloaded "+name);
+}
+
+/* ============ seed (Demo Owner real business book) ============ */
+function seed(){
+  var contact="\n\n— Demo Owner, Demo Owner\n(555) 010-0100 · demo@example.com\nAudit → Grimoire → Codex → Academy → store → direct contact";
+  return {
+    rules:{
+      business:"Demo Owner", owner:"Demo Owner",
+      phone:"(555) 010-0100", email:"demo@example.com",
+      area:"Remote / online", hours:"By appointment — approval per send",
+      offers:"Free Sovereignty Audit + 15-min Bottleneck Check · $497 Diagnostic · $1,497 Sprint · $1,000/mo Retainer (cap 5) · Academy $149 tiers / $449 Full · Grimoire · Digital Codex $27 · Sovereignty Audit series: inquiries / lead follow-up / content approvals — DM AUDIT",
+      funnel:"Audit → Grimoire → Codex → Academy → store → direct contact",
+      routineReply:"Hi {name}, thanks for reaching out to {business}. Start with the free Sovereignty Audit, then a 15-min Bottleneck Check — that is where we find the one bottleneck costing you the most. Reply AUDIT here, or reach me direct at (555) 010-0100 / demo@example.com, and tell me the best time for your Bottleneck Check. Next rungs when you are ready: $497 Diagnostic, $1,497 Sprint, $1,000/mo Retainer (cap 5).",
+      reviewLink:"",
+      notificationsEnabled:true,
+      quoteNudgeDays:3, invoiceChaseDays:3, reviewDelayDays:2, reminderLeadHours:24,
+      routineKeys:"audit, bottleneck, price, cost, quote, diagnostic, sprint, retainer, academy, grimoire, codex, book, schedule, availability, available, how much, reschedule, confirm, dm audit, lead follow-up, content approvals, hours, how do i start, next step",
+      exceptionKeys:"complaint, refund, lawyer, legal, discount, free work, emergency, angry, cancel my contract, price match, competitor, guarantee, injury, police, chargeback, negotiate, custom price, partnership, revenue share, contract, dispute"
+    },
+    inquiries:[
+      {id:uid(),name:"Demo Plumbing Co — outreach sent, awaiting reply",channel:"Outreach",message:"Outreach sent Dec 22, 2026. Awaiting human reply. TO-FILL: reply text + contact name when it lands. Follow-up draft is in the Draft Queue — nothing sends without Demo Owner approval.",date:"2026-12-22",status:"open",kind:"routine",why:"pipeline: outreach awaiting reply"},
+      {id:uid(),name:"Demo Cleaning Co — outreach sent, awaiting reply",channel:"Outreach",message:"Outreach sent Dec 24, 2026. Awaiting human reply. TO-FILL: reply text + contact name when it lands. Follow-up draft is in the Draft Queue — nothing sends without Demo Owner approval.",date:"2026-12-24",status:"open",kind:"routine",why:"pipeline: outreach awaiting reply"},
+      {id:uid(),name:"TO-FILL — first Sovereignty Audit inquiry (DM AUDIT)",channel:"DM / Social",message:"TO-FILL: paste the first real DM AUDIT inquiry here (name + exact message). Sovereignty Audit series covers inquiries, lead follow-up, and content approvals — every reply waits for approval before it sends.",date:todayISO(0),status:"open",kind:"routine",why:"pipeline placeholder — not a client yet"},
+      {id:uid(),name:"TO-FILL — first 15-min Bottleneck Check request",channel:"Web form",message:"TO-FILL: name, business, and the bottleneck they named. Routine if it is booking/availability; exception if they ask for discount, custom price, guarantee, or legal terms.",date:todayISO(0),status:"open",kind:"routine",why:"pipeline placeholder — not a client yet"}
+    ],
+    drafts:[
+      {id:uid(),kind:"Outreach follow-up",to:"Demo Plumbing Co — outreach sent, awaiting reply",subject:"Following up — free Sovereignty Audit",body:"Hi Demo Plumbing Co team, following up on my note from Dec 22. I am offering a free Sovereignty Audit plus a 15-min Bottleneck Check: we find the one bottleneck in inquiries, lead follow-up, or content approvals that is costing you the most, and you keep the findings either way. Worth a 15-minute look this week?"+contact,status:"pending",created:todayISO(0),refId:null},
+      {id:uid(),kind:"Outreach follow-up",to:"Demo Cleaning Co — outreach sent, awaiting reply",subject:"Following up — free Sovereignty Audit",body:"Hi Demo Cleaning Co team, following up on my note from Dec 24. I am offering a free Sovereignty Audit plus a 15-min Bottleneck Check: we find the one bottleneck in inquiries, lead follow-up, or content approvals that is costing you the most, and you keep the findings either way. Worth a 15-minute look this week?"+contact,status:"pending",created:todayISO(0),refId:null}
+    ],
+    quotes:[
+      {id:uid(),client:"TO-FILL — client name",job:"$497 Diagnostic (placeholder — quote not sent yet; delete/replace when real)",amount:497,sent:todayISO(0),status:"open",nudges:0},
+      {id:uid(),client:"TO-FILL — client name",job:"$1,497 Sprint (placeholder — quote not sent yet; delete/replace when real)",amount:1497,sent:todayISO(0),status:"open",nudges:0},
+      {id:uid(),client:"TO-FILL — client name",job:"$1,000/mo Retainer, cap 5 (placeholder — quote not sent yet; delete/replace when real)",amount:1000,sent:todayISO(0),status:"open",nudges:0},
+      {id:uid(),client:"TO-FILL — student name",job:"Academy $149 tier / $449 Full (placeholder — not enrolled yet; delete/replace when real)",amount:449,sent:todayISO(0),status:"open",nudges:0}
+    ],
+    appts:[],
+    invoices:[
+      {id:uid(),client:"TO-FILL — first genuine sale",job:"First genuine sale invoice (placeholder, $0 — no client owes anything yet; replace amount/client when the sale lands)",amount:0,due:todayISO(7),status:"unpaid",chases:0}
+    ],
+    reviews:[],
+    log:[{at:todayISO(0),text:"Valet seeded with Demo Owner real business book: offers, funnel, unified contact, Demo Plumbing Co + Demo Cleaning Co awaiting reply, TO-FILL pipeline. Approval per send. Works offline."}]
+  };
+}
+
+/* ============ state ============ */
+var state;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var p=JSON.parse(raw); if(p&&p.rules) return p; } }catch(e){}
+  return seed();
+}
+state=load();
+function log(text){ state.log.unshift({at:todayISO(0),text:text}); state.log=state.log.slice(0,60); }
+function keys(str){ return String(str||"").split(",").map(function(s){return s.trim().toLowerCase();}).filter(Boolean); }
+function classify(msg){
+  var m=String(msg||"").toLowerCase();
+  var ex=keys(state.rules.exceptionKeys), ro=keys(state.rules.routineKeys), i;
+  for(i=0;i<ex.length;i++){ if(m.indexOf(ex[i])>-1) return {kind:"exception",why:"matched exception rule: “"+ex[i]+"”"}; }
+  for(i=0;i<ro.length;i++){ if(m.indexOf(ro[i])>-1) return {kind:"routine",why:"matched routine rule: “"+ro[i]+"”"}; }
+  return {kind:"exception",why:"no rule matched — escalated, never guessed"};
+}
+state.inquiries.forEach(function(q){ if(!q.kind){ var c=classify(q.message); q.kind=c.kind; q.why=c.why; } });
+
+/* ============ derived ============ */
+function openInquiries(){ return state.inquiries.filter(function(q){return q.status==="open";}); }
+function exceptions(){ return openInquiries().filter(function(q){return q.kind==="exception";}); }
+function pendingDrafts(){ return state.drafts.filter(function(d){return d.status==="pending";}); }
+function approvedDrafts(){ return state.drafts.filter(function(d){return d.status==="approved";}); }
+function quoteAge(q){ return daysBetween(q.sent,todayISO(0)); }
+function quoteDue(q){ return q.status==="open" && quoteAge(q)>=Number(state.rules.quoteNudgeDays); }
+function invOverdueDays(v){ return daysBetween(v.due,todayISO(0)); }
+function invChaseDue(v){ return v.status==="unpaid" && invOverdueDays(v)>=Number(state.rules.invoiceChaseDays); }
+function reviewReady(r){ return r.status!=="asked" && daysBetween(r.done,todayISO(0))>=Number(state.rules.reviewDelayDays); }
+function outstanding(){ return state.invoices.filter(function(v){return v.status==="unpaid";}).reduce(function(s,v){return s+Number(v.amount||0);},0); }
+function overdueCount(){
+  return state.quotes.filter(quoteDue).length + state.invoices.filter(invChaseDue).length;
+}
+
+/* ============ draft factory ============ */
+function sign(){ var r=state.rules; return "\n\n— "+r.owner+", "+r.business+(r.phone||r.email?"\n"+[r.phone,r.email].filter(Boolean).join(" · "):"")+(r.funnel?"\n"+r.funnel:""); }
+function makeDraft(kind,to,subject,body,refId){
+  var d={id:uid(),kind:kind,to:to,subject:subject,body:body,status:"pending",created:todayISO(0),refId:refId||null};
+  state.drafts.unshift(d); return d;
+}
+function draftForInquiry(q){
+  var body=state.rules.routineReply.replace(/\{name\}/g,firstName(q.name)).replace(/\{business\}/g,state.rules.business)+sign();
+  return makeDraft("Inquiry reply",q.name,"Re: your inquiry",body,q.id);
+}
+function draftQuoteNudge(q){
+  var n=q.nudges+1;
+  var body="Hi "+firstName(q.client)+", following up on the quote for "+q.job.toLowerCase()+" ("+money(q.amount)+"), sent "+fmtDate(q.sent)+". "+
+    (n>1?"Still glad to get you started — want me to hold your spot, or has the timing changed?":"Want me to hold your spot this week, or would a different start date work better?")+
+    " Either way, a quick reply tells me whether to hold your spot or close the file."+sign();
+  return makeDraft("Quote nudge #"+n,q.client,"Following up: "+q.job,body,q.id);
+}
+function draftInvoiceChase(v){
+  var od=invOverdueDays(v);
+  var body="Hi "+firstName(v.client)+", a friendly reminder that invoice for "+v.job.toLowerCase()+" ("+money(v.amount)+") was due "+fmtDate(v.due)+
+    (od>0?" — "+od+" day"+(od===1?"":"s")+" ago":"")+". If you have already paid, thank you and please ignore this. If not, reply here and I will confirm the payment route direct."+sign();
+  return makeDraft("Invoice chase",v.client,"Invoice reminder: "+money(v.amount),body,v.id);
+}
+function draftReminder(a){
+  var body="Hi "+firstName(a.client)+", confirming your "+a.job.toLowerCase()+" on "+fmtDate(a.date)+" at "+a.time+". Please reply YES to confirm, or let me know if you need to move it. Looking forward to it."+sign();
+  return makeDraft("Appointment reminder",a.client,"Confirming "+fmtDate(a.date)+" at "+a.time,body,a.id);
+}
+function draftReview(r){
+  var link=state.rules.reviewLink?("\n\n"+state.rules.reviewLink):"";
+  var body="Hi "+firstName(r.client)+", thanks for trusting "+state.rules.business+" with your "+r.job.toLowerCase()+". If we earned it, a short review helps other owners find Demo Owner — it takes about a minute."+link+"\n\nAnd if anything was not right, reply here first and I will make it right."+sign();
+  return makeDraft("Review request",r.client,"How did we do?",body,r.id);
+}
+
+/* ============ brief ============ */
+function briefText(){
+  var r=state.rules, lines=[];
+  var dateStr=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  lines.push("DAILY BRIEF — "+dateStr);
+  lines.push(r.business+" · Owner: "+r.owner);
+  if(r.phone||r.email) lines.push([r.phone,r.email].filter(Boolean).join(" · "));
+  if(r.offers) lines.push("OFFERS: "+r.offers);
+  if(r.funnel) lines.push("FUNNEL: "+r.funnel);
+  lines.push("LAW: approval per send — nothing sends without Demo Owner. TO-FILL = placeholder, not a client.");
+  lines.push("");
+  var ex=exceptions(), pend=pendingDrafts(), appr=approvedDrafts();
+  lines.push("NEEDS YOUR JUDGMENT ("+ex.length+")");
+  if(!ex.length) lines.push("  Nothing escalated. The routine queue is handling itself.");
+  ex.forEach(function(q){ lines.push("  • "+q.name+" ("+q.channel+", "+fmtDate(q.date)+") — "+q.why); lines.push("    “"+q.message+"”"); });
+  lines.push("");
+  lines.push("AWAITING YOUR YES ("+pend.length+" draft"+(pend.length===1?"":"s")+")");
+  if(!pend.length) lines.push("  Draft queue is clear.");
+  pend.forEach(function(d){ lines.push("  • "+d.kind+" → "+d.to); });
+  if(appr.length){ lines.push(""); lines.push("APPROVED, READY FOR YOU TO SEND ("+appr.length+")");
+    appr.forEach(function(d){ lines.push("  • "+d.kind+" → "+d.to); }); }
+  lines.push("");
+  var qd=state.quotes.filter(quoteDue);
+  lines.push("QUOTES GOING QUIET ("+qd.length+")");
+  if(!qd.length) lines.push("  No quote is past its nudge date.");
+  qd.forEach(function(q){ lines.push("  • "+q.client+" — "+q.job+", "+money(q.amount)+", sent "+fmtDate(q.sent)+" ("+quoteAge(q)+"d, "+q.nudges+" nudge"+(q.nudges===1?"":"s")+" so far)"); });
+  lines.push("");
+  var upcoming=state.appts.filter(function(a){return a.status==="booked"||a.status==="confirmed";})
+    .sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);}).slice(0,5);
+  lines.push("NEXT APPOINTMENTS");
+  if(!upcoming.length) lines.push("  Nothing on the book.");
+  upcoming.forEach(function(a){ lines.push("  • "+fmtDate(a.date)+" "+a.time+" — "+a.client+", "+a.job+" ["+a.status+"]"); });
+  lines.push("");
+  var unpaid=state.invoices.filter(function(v){return v.status==="unpaid";});
+  lines.push("MONEY OUTSTANDING: "+money(outstanding())+" across "+unpaid.length+" invoice"+(unpaid.length===1?"":"s"));
+  unpaid.sort(function(a,b){return a.due.localeCompare(b.due);}).forEach(function(v){
+    var od=invOverdueDays(v);
+    lines.push("  • "+v.client+" — "+money(v.amount)+", due "+fmtDate(v.due)+(od>0?" ("+od+"d overdue"+(invChaseDue(v)?", chase draft due":"")+")":od===0?" (due today)":""));
+  });
+  lines.push("");
+  var rr=state.reviews.filter(reviewReady);
+  lines.push("REVIEW ASKS READY ("+rr.length+")");
+  if(!rr.length) lines.push("  None ripe yet.");
+  rr.forEach(function(x){ lines.push("  • "+x.client+" — "+x.job+", done "+fmtDate(x.done)); });
+  lines.push("");
+  lines.push("Decision rights first. Bottleneck second. Tools last.");
+  return lines.join("\n");
+}
+
+/* ============ rendering ============ */
+var filters={inbox:"open",drafts:"pending"};
+function renderKPIs(){
+  var k=[
+    {n:exceptions().length,l:"Exceptions needing you",tab:"inbox",alert:exceptions().length>0},
+    {n:pendingDrafts().length,l:"Drafts awaiting your yes",tab:"drafts",alert:false},
+    {n:overdueCount(),l:"Nudges + chases due (per your rules)",tab:"quotes",alert:overdueCount()>0},
+    {n:money(outstanding()),l:"Money outstanding",tab:"invoices",alert:false}
+  ];
+  $("#kpis").innerHTML=k.map(function(x){
+    return '<button class="kpi'+(x.alert?" alert":"")+'" data-goto="'+x.tab+'"><div class="n">'+esc(x.n)+'</div><div class="l">'+esc(x.l)+'</div></button>';
+  }).join("");
+  $("#bdgInbox").textContent=openInquiries().length;
+  $("#bdgDrafts").textContent=pendingDrafts().length;
+  $("#bdgQuotes").textContent=state.quotes.filter(function(q){return q.status==="open";}).length;
+  $("#bdgAppts").textContent=state.appts.filter(function(a){return a.status==="booked"||a.status==="confirmed";}).length;
+  $("#bdgInvoices").textContent=state.invoices.filter(function(v){return v.status==="unpaid";}).length;
+  $("#bdgReviews").textContent=state.reviews.filter(reviewReady).length;
+}
+function emptyBox(title,sub){ return '<div class="empty" style="grid-column:1/-1"><b>'+esc(title)+'</b>'+esc(sub)+'</div>'; }
+
+function renderInbox(){
+  var f=filters.inbox;
+  var list=state.inquiries.filter(function(q){
+    if(f==="open") return q.status==="open";
+    if(f==="routine") return q.status==="open"&&q.kind==="routine";
+    if(f==="exception") return q.status==="open"&&q.kind==="exception";
+    return true;
+  });
+  if(!list.length){ $("#inboxList").innerHTML=emptyBox("Inbox clear","No inquiries in this view. Add one above, or paste a batch in Decision Rules."); return; }
+  $("#inboxList").innerHTML=list.map(function(q){
+    var hasDraft=state.drafts.some(function(d){return d.refId===q.id&&d.status==="pending";});
+    return '<article class="card '+(q.kind==="exception"?"exception":"")+'">'+
+      '<h3>'+esc(q.name)+'</h3>'+
+      '<div class="meta">'+esc(q.channel)+' · '+fmtDate(q.date)+' · '+esc(q.why||"")+'</div>'+
+      '<div class="tags"><span class="tag '+q.kind+'">'+q.kind+'</span><span class="tag '+q.status+'">'+q.status+'</span></div>'+
+      '<p class="body">“'+esc(q.message)+'”</p>'+
+      '<div class="rowbtns">'+
+      (q.status==="open"&&q.kind==="routine"&&!hasDraft?'<button class="btn small" data-act="draft-inquiry" data-id="'+q.id+'">Draft reply</button>':"")+
+      (hasDraft?'<button class="btn ghost small" data-goto="drafts">View draft →</button>':"")+
+      (q.status==="open"?'<button class="btn ghost small" data-act="flip-kind" data-id="'+q.id+'">Make '+(q.kind==="routine"?"exception":"routine")+'</button>':"")+
+      (q.status==="open"?'<button class="btn ghost small" data-act="close-inquiry" data-id="'+q.id+'">Mark handled</button>':"")+
+      '<button class="btn danger small" data-act="del-inquiry" data-id="'+q.id+'">Delete</button>'+
+      '</div></article>';
+  }).join("");
+}
+function renderDrafts(){
+  var f=filters.drafts;
+  var list=state.drafts.filter(function(d){
+    if(f==="pending") return d.status==="pending";
+    if(f==="approved") return d.status==="approved";
+    return true;
+  });
+  if(!list.length){ $("#draftList").innerHTML=emptyBox("No drafts here","Draft a reply from the Inbox, a nudge from Quotes, a chase from Invoices — each one waits here for your yes."); return; }
+  $("#draftList").innerHTML=list.map(function(d){
+    var editing=d._editing;
+    return '<article class="card">'+
+      '<h3>'+esc(d.kind)+' → '+esc(d.to)+'</h3>'+
+      '<div class="meta">Subject: '+esc(d.subject)+' · drafted '+fmtDate(d.created)+'</div>'+
+      '<div class="tags"><span class="tag '+d.status+'">'+d.status+'</span></div>'+
+      (editing
+        ? '<div class="field" style="margin-top:10px"><label>Edit draft</label><textarea id="edit-'+d.id+'">'+esc(d.body)+'</textarea></div>'
+        : '<div class="draftbox">'+esc(d.body)+'</div>')+
+      '<div class="rowbtns">'+
+      (editing
+        ? '<button class="btn small" data-act="save-edit" data-id="'+d.id+'">Save edit</button><button class="btn ghost small" data-act="cancel-edit" data-id="'+d.id+'">Cancel</button>'
+        : (d.status==="pending"
+            ? '<button class="btn small" data-act="approve" data-id="'+d.id+'">Approve</button><button class="btn ghost small" data-act="edit" data-id="'+d.id+'">Edit</button><button class="btn danger small" data-act="reject" data-id="'+d.id+'">Reject</button>'
+            : "")+
+          (d.status==="approved"
+            ? '<button class="btn small" data-act="copy-draft" data-id="'+d.id+'">Copy to send</button><button class="btn ghost small" data-act="mark-sent" data-id="'+d.id+'">I sent it — mark sent</button><button class="btn ghost small" data-act="edit" data-id="'+d.id+'">Edit</button>'
+            : "")+
+          (d.status==="sent"||d.status==="rejected"
+            ? '<button class="btn ghost small" data-act="copy-draft" data-id="'+d.id+'">Copy</button>'
+            : "")
+      )+
+      '</div></article>';
+  }).join("");
+}
+function renderQuotes(){
+  var list=state.quotes.slice().sort(function(a,b){return a.sent.localeCompare(b.sent);});
+  if(!list.length){ $("#quoteList").innerHTML=emptyBox("No quotes tracked","Add a quote and the valet watches the clock so follow-up never depends on your memory."); return; }
+  $("#quoteList").innerHTML=list.map(function(q){
+    var due=quoteDue(q), age=quoteAge(q);
+    return '<article class="card '+(due?"overdue":"")+'">'+
+      '<h3>'+esc(q.client)+'</h3>'+
+      '<div class="meta">'+esc(q.job)+' · sent '+fmtDate(q.sent)+' · '+age+' day'+(age===1?"":"s")+' ago · '+q.nudges+' nudge'+(q.nudges===1?"":"s")+'</div>'+
+      '<div class="tags"><span class="tag due">'+money(q.amount)+'</span><span class="tag '+(q.status==="open"?"open":"done")+'">'+q.status+'</span>'+(due?'<span class="tag overdue">nudge due</span>':"")+'</div>'+
+      '<div class="rowbtns">'+
+      (q.status==="open"?'<button class="btn small" data-act="nudge" data-id="'+q.id+'">Draft nudge</button>':"")+
+      (q.status==="open"?'<button class="btn ghost small" data-act="quote-won" data-id="'+q.id+'">Won → book job</button><button class="btn ghost small" data-act="quote-lost" data-id="'+q.id+'">Lost</button>':"")+
+      '<button class="btn danger small" data-act="del-quote" data-id="'+q.id+'">Delete</button>'+
+      '</div></article>';
+  }).join("");
+}
+function renderAppts(){
+  var list=state.appts.slice().sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);});
+  if(!list.length){ $("#apptList").innerHTML=emptyBox("Nothing booked yet","Book the first 15-min Bottleneck Check, add it here, and draft its reminder in one tap. Reminders also fire as local notifications."); return; }
+  $("#apptList").innerHTML=list.map(function(a){
+    var soon=(a.status==="booked") && daysBetween(todayISO(0),a.date)<=1 && daysBetween(todayISO(0),a.date)>=-0;
+    return '<article class="card">'+
+      '<h3>'+esc(a.client)+'</h3>'+
+      '<div class="meta">'+esc(a.job)+' · '+fmtDate(a.date)+' at '+esc(a.time)+'</div>'+
+      '<div class="tags"><span class="tag '+(a.status==="completed"?"done":a.status==="no-show"?"overdue":"pending")+'">'+a.status+'</span>'+(soon?'<span class="tag exception">reminder window</span>':"")+'</div>'+
+      '<div class="rowbtns">'+
+      (a.status==="booked"||a.status==="confirmed"?'<button class="btn small" data-act="remind" data-id="'+a.id+'">Draft reminder</button>':"")+
+      (a.status==="booked"?'<button class="btn ghost small" data-act="appt-confirm" data-id="'+a.id+'">Mark confirmed</button>':"")+
+      (a.status==="booked"||a.status==="confirmed"?'<button class="btn ghost small" data-act="appt-done" data-id="'+a.id+'">Completed</button><button class="btn ghost small" data-act="appt-noshow" data-id="'+a.id+'">No-show</button>':"")+
+      '<button class="btn danger small" data-act="del-appt" data-id="'+a.id+'">Delete</button>'+
+      '</div></article>';
+  }).join("");
+}
+function renderInvoices(){
+  var list=state.invoices.slice().sort(function(a,b){return a.due.localeCompare(b.due);});
+  if(!list.length){ $("#invoiceList").innerHTML=emptyBox("No invoices yet","When the first genuine sale lands, add the invoice here — the valet ages it and drafts the chase past your threshold."); return; }
+  $("#invoiceList").innerHTML=list.map(function(v){
+    var od=invOverdueDays(v), chase=invChaseDue(v);
+    return '<article class="card '+(chase?"overdue":"")+'">'+
+      '<h3>'+esc(v.client)+'</h3>'+
+      '<div class="meta">'+esc(v.job)+' · due '+fmtDate(v.due)+(v.status==="unpaid"?(od>0?' · '+od+'d overdue':od===0?' · due today':' · due in '+(-od)+'d'):"")+' · '+v.chases+' chase'+(v.chases===1?"":"s")+'</div>'+
+      '<div class="tags"><span class="tag due">'+money(v.amount)+'</span><span class="tag '+v.status+'">'+v.status+'</span>'+(chase?'<span class="tag overdue">chase due</span>':"")+'</div>'+
+      '<div class="rowbtns">'+
+      (v.status==="unpaid"?'<button class="btn small" data-act="chase" data-id="'+v.id+'">Draft chase</button><button class="btn ghost small" data-act="inv-paid" data-id="'+v.id+'">Mark paid</button>':"")+
+      '<button class="btn danger small" data-act="del-invoice" data-id="'+v.id+'">Delete</button>'+
+      '</div></article>';
+  }).join("");
+}
+function renderReviews(){
+  var list=state.reviews.slice().sort(function(a,b){return a.done.localeCompare(b.done);});
+  if(!list.length){ $("#reviewList").innerHTML=emptyBox("No review asks queued","Complete a Diagnostic or Sprint, or add finished work here — the ask ripens after your delay rule."); return; }
+  $("#reviewList").innerHTML=list.map(function(r){
+    var ready=reviewReady(r);
+    var label=r.status==="asked"?"asked":ready?"ready to ask":"waiting ("+daysBetween(r.done,todayISO(0))+"d of "+state.rules.reviewDelayDays+"d)";
+    return '<article class="card">'+
+      '<h3>'+esc(r.client)+'</h3>'+
+      '<div class="meta">'+esc(r.job)+' · completed '+fmtDate(r.done)+'</div>'+
+      '<div class="tags"><span class="tag '+(r.status==="asked"?"done":ready?"approved":"pending")+'">'+label+'</span></div>'+
+      '<div class="rowbtns">'+
+      (r.status!=="asked"?'<button class="btn small" data-act="review-draft" data-id="'+r.id+'">Draft review ask</button><button class="btn ghost small" data-act="review-asked" data-id="'+r.id+'">Mark asked</button>':"")+
+      '<button class="btn danger small" data-act="del-review" data-id="'+r.id+'">Delete</button>'+
+      '</div></article>';
+  }).join("");
+}
+function renderRules(){
+  var f=$("#formRules"), r=state.rules;
+  ["business","owner","phone","email","area","hours","offers","funnel","routineReply","reviewLink","quoteNudgeDays","invoiceChaseDays","reviewDelayDays","reminderLeadHours","routineKeys","exceptionKeys"]
+    .forEach(function(k){ if(f.elements[k]) f.elements[k].value=r[k]==null?"":r[k]; });
+}
+function renderBrief(){
+  $("#briefText").textContent=briefText();
+  $("#logList").innerHTML=state.log.length
+    ? state.log.map(function(e){ return '<li><b>'+fmtDate(e.at)+'</b> — '+esc(e.text)+'</li>'; }).join("")
+    : '<li>No activity yet.</li>';
+}
+function renderAll(){
+  renderKPIs(); renderBrief(); renderInbox(); renderDrafts(); renderQuotes(); renderAppts(); renderInvoices(); renderReviews();
+  save();
+  if(typeof syncNotifications==="function") syncNotifications();
+}
+
+/* ============ tabs ============ */
+function gotoTab(name){
+  $all(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab===name?"true":"false"); });
+  $all("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("click",function(e){
+  var tab=e.target.closest(".tab"); if(tab){ gotoTab(tab.dataset.tab); return; }
+  var go=e.target.closest("[data-goto]"); if(go){ gotoTab(go.dataset.goto); return; }
+  var tog=e.target.closest("[data-toggle]");
+  if(tog){ var f=document.getElementById(tog.dataset.toggle); if(f){ f.classList.toggle("show"); var first=f.querySelector("input,textarea,select"); if(first&&f.classList.contains("show")) first.focus(); } return; }
+  var hint=e.target.closest(".hint"); if(hint){ $("#cmdInput").value=hint.dataset.cmd; runCommand(); return; }
+  var fb=e.target.closest(".fbtn");
+  if(fb){
+    var wrap=fb.parentElement;
+    $all(".fbtn",wrap).forEach(function(b){ b.setAttribute("aria-pressed", b===fb?"true":"false"); });
+    if(wrap.id==="inboxFilters"){ filters.inbox=fb.dataset.f; renderInbox(); }
+    if(wrap.id==="draftFilters"){ filters.drafts=fb.dataset.f; renderDrafts(); }
+    return;
+  }
+  var btn=e.target.closest("[data-act]"); if(btn) handleAction(btn.dataset.act, btn.dataset.id);
+});
+
+/* ============ actions ============ */
+function find(list,id){ return list.filter(function(x){return x.id===id;})[0]; }
+function remove(list,id){ var i=list.findIndex(function(x){return x.id===id;}); if(i>-1) list.splice(i,1); }
+function handleAction(act,id){
+  var q,d,v,a,r;
+  switch(act){
+    case "draft-inquiry": q=find(state.inquiries,id); if(q){ draftForInquiry(q); log("Drafted routine reply to "+q.name+" — awaiting approval."); toast("Reply drafted. It waits in the Draft Queue for your yes."); } break;
+    case "flip-kind": q=find(state.inquiries,id); if(q){ q.kind=q.kind==="routine"?"exception":"routine"; q.why="set by owner"; log("Owner reclassified inquiry from "+q.name+" as "+q.kind+"."); } break;
+    case "close-inquiry": q=find(state.inquiries,id); if(q){ q.status="handled"; log("Inquiry from "+q.name+" marked handled."); } break;
+    case "del-inquiry": remove(state.inquiries,id); toast("Inquiry deleted."); break;
+    case "approve": d=find(state.drafts,id); if(d){ d.status="approved"; log("Approved: "+d.kind+" → "+d.to); toast("Approved. Copy it and send it yourself — nothing auto-sends."); } break;
+    case "reject": d=find(state.drafts,id); if(d){ d.status="rejected"; log("Rejected: "+d.kind+" → "+d.to); toast("Rejected. It will not be sent."); } break;
+    case "edit": d=find(state.drafts,id); if(d){ d._editing=true; renderDrafts(); var ta=document.getElementById("edit-"+id); if(ta) ta.focus(); return; } break;
+    case "cancel-edit": d=find(state.drafts,id); if(d){ d._editing=false; renderDrafts(); return; } break;
+    case "save-edit": d=find(state.drafts,id); if(d){ var t=document.getElementById("edit-"+id); if(t) d.body=t.value; d._editing=false; log("Edited draft: "+d.kind+" → "+d.to); toast("Edit saved."); } break;
+    case "copy-draft": d=find(state.drafts,id); if(d) copyText(d.body); return;
+    case "mark-sent": d=find(state.drafts,id); if(d){ d.status="sent"; applySent(d); log("Owner sent: "+d.kind+" → "+d.to); toast("Marked sent. Source record updated."); } break;
+    case "nudge": q=find(state.quotes,id); if(q){ draftQuoteNudge(q); log("Drafted quote nudge for "+q.client+"."); toast("Nudge drafted — approve it in the Draft Queue."); } break;
+    case "quote-won": q=find(state.quotes,id); if(q){ q.status="won"; state.appts.unshift({id:uid(),client:q.client,job:q.job,date:todayISO(3),time:"09:00",status:"booked"}); log("Quote won: "+q.client+" ("+money(q.amount)+") — appointment booked +3 days, adjust in Appointments."); toast("Won. Appointment created in 3 days — adjust the date there."); } break;
+    case "quote-lost": q=find(state.quotes,id); if(q){ q.status="lost"; log("Quote marked lost: "+q.client+"."); } break;
+    case "del-quote": remove(state.quotes,id); toast("Quote deleted."); break;
+    case "remind": a=find(state.appts,id); if(a){ draftReminder(a); log("Drafted reminder for "+a.client+" ("+fmtDate(a.date)+")."); toast("Reminder drafted — approve it in the Draft Queue."); } break;
+    case "appt-confirm": a=find(state.appts,id); if(a){ a.status="confirmed"; log("Appointment confirmed: "+a.client+" "+fmtDate(a.date)+"."); } break;
+    case "appt-done": a=find(state.appts,id); if(a){ a.status="completed"; state.reviews.unshift({id:uid(),client:a.client,job:a.job,done:todayISO(0),status:"waiting"}); log("Job completed: "+a.client+" — added to review queue."); toast("Completed. Review ask queued per your delay rule."); } break;
+    case "appt-noshow": a=find(state.appts,id); if(a){ a.status="no-show"; log("No-show recorded: "+a.client+" "+fmtDate(a.date)+"."); toast("No-show recorded."); } break;
+    case "del-appt": remove(state.appts,id); toast("Appointment deleted."); break;
+    case "chase": v=find(state.invoices,id); if(v){ draftInvoiceChase(v); log("Drafted invoice chase for "+v.client+" ("+money(v.amount)+")."); toast("Chase drafted — approve it in the Draft Queue."); } break;
+    case "inv-paid": v=find(state.invoices,id); if(v){ v.status="paid"; log("Invoice paid: "+v.client+" "+money(v.amount)+"."); toast("Paid. "+money(v.amount)+" in."); } break;
+    case "del-invoice": remove(state.invoices,id); toast("Invoice deleted."); break;
+    case "review-draft": r=find(state.reviews,id); if(r){ draftReview(r); log("Drafted review ask for "+r.client+"."); toast("Review ask drafted — approve it in the Draft Queue."); } break;
+    case "review-asked": r=find(state.reviews,id); if(r){ r.status="asked"; log("Review asked: "+r.client+"."); } break;
+    case "del-review": remove(state.reviews,id); toast("Review item deleted."); break;
+  }
+  renderAll();
+}
+function applySent(d){
+  var q,v,r;
+  if(d.kind.indexOf("Quote nudge")===0){ q=find(state.quotes,d.refId); if(q) q.nudges++; }
+  else if(d.kind==="Invoice chase"){ v=find(state.invoices,d.refId); if(v) v.chases++; }
+  else if(d.kind==="Review request"){ r=find(state.reviews,d.refId); if(r) r.status="asked"; }
+  else if(d.kind==="Inquiry reply"){ q=find(state.inquiries,d.refId); if(q) q.status="handled"; }
+}
+
+/* ============ forms ============ */
+function formData(form){ var o={}; new FormData(form).forEach(function(val,k){ o[k]=String(val).trim(); }); return o; }
+function bindForm(id,fn){
+  var f=document.getElementById(id);
+  f.addEventListener("submit",function(e){ e.preventDefault(); fn(formData(f)); f.reset(); f.classList.remove("show"); renderAll(); });
+}
+bindForm("formInquiry",function(o){
+  var c=classify(o.message);
+  state.inquiries.unshift({id:uid(),name:o.name,channel:o.channel,message:o.message,date:todayISO(0),status:"open",kind:c.kind,why:c.why});
+  log("Inquiry from "+o.name+" classified "+c.kind+" ("+c.why+").");
+  toast(c.kind==="routine"?"Routine — draft the reply from the card.":"Exception — escalated to you. No draft made.");
+  filters.inbox="open";
+});
+bindForm("formQuote",function(o){
+  state.quotes.unshift({id:uid(),client:o.client,job:o.job,amount:Number(o.amount)||0,sent:o.sent,status:"open",nudges:0});
+  log("Quote added: "+o.client+" "+money(o.amount)+"."); toast("Quote tracked. Nudge clock running.");
+});
+bindForm("formAppt",function(o){
+  state.appts.unshift({id:uid(),client:o.client,job:o.job,date:o.date,time:o.time||"09:00",status:"booked"});
+  log("Appointment booked: "+o.client+" "+fmtDate(o.date)+"."); toast("Appointment booked.");
+});
+bindForm("formInvoice",function(o){
+  state.invoices.unshift({id:uid(),client:o.client,job:o.job,amount:Number(o.amount)||0,due:o.due,status:"unpaid",chases:0});
+  log("Invoice added: "+o.client+" "+money(o.amount)+" due "+fmtDate(o.due)+"."); toast("Invoice tracked.");
+});
+bindForm("formReview",function(o){
+  state.reviews.unshift({id:uid(),client:o.client,job:o.job,done:o.done,status:"waiting"});
+  log("Review queue: "+o.client+" ("+o.job+")."); toast("Queued. Ask ripens per your delay rule.");
+});
+$("#formRules").addEventListener("submit",function(e){
+  e.preventDefault(); var o=formData(e.target);
+  ["quoteNudgeDays","invoiceChaseDays","reviewDelayDays","reminderLeadHours"].forEach(function(k){ o[k]=Number(o[k])||0; });
+  state.rules=Object.assign({},state.rules,o);
+  log("Decision rules updated by owner."); toast("Rules saved. The valet obeys the new law."); renderAll();
+});
+$("#btnReclassify").addEventListener("click",function(){
+  var n=0;
+  state.inquiries.forEach(function(q){ if(q.status==="open"){ var c=classify(q.message); q.kind=c.kind; q.why=c.why; n++; } });
+  log("Re-classified "+n+" open inquiries with current rules.");
+  toast(n+" open inquiries re-classified."); renderAll(); gotoTab("inbox");
+});
+$("#btnDraftAll").addEventListener("click",function(){
+  var made=0;
+  openInquiries().filter(function(q){return q.kind==="routine";}).forEach(function(q){
+    if(!state.drafts.some(function(d){return d.refId===q.id&&d.status==="pending";})){ draftForInquiry(q); made++; }
+  });
+  log("Batch-drafted "+made+" routine replies.");
+  toast(made?made+" routine repl"+(made===1?"y":"ies")+" drafted for approval.":"No undrafted routine inquiries.");
+  renderAll();
+});
+
+/* ============ brief buttons ============ */
+$("#btnBrief").addEventListener("click",function(){ renderBrief(); toast("Brief regenerated from your book, right now."); });
+$("#btnBriefCopy").addEventListener("click",function(){ copyText(briefText(),"Brief copied."); });
+$("#btnBriefDl").addEventListener("click",function(){
+  downloadFile("archon-valet-brief-"+todayISO(0)+".txt","text/plain",briefText());
+});
+
+/* ============ data controls ============ */
+$("#btnExport").addEventListener("click",function(){
+  var clean=JSON.parse(JSON.stringify(state));
+  clean.drafts.forEach(function(d){ delete d._editing; });
+  downloadFile("archon-valet-book-"+todayISO(0)+".json","application/json",JSON.stringify(clean,null,2));
+});
+$("#btnImport").addEventListener("click",function(){ $("#fileImport").click(); });
+$("#fileImport").addEventListener("change",function(e){
+  var file=e.target.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var p=JSON.parse(String(reader.result));
+      if(!p||!p.rules||!Array.isArray(p.inquiries)) throw new Error("bad shape");
+      state=p; log("Book imported from file by owner."); renderRules(); renderAll(); toast("Book imported.");
+    }catch(err){ toast("That file is not a valet book. Nothing changed."); }
+  };
+  reader.readAsText(file); e.target.value="";
+});
+var armedReset=false, armedClear=false;
+$("#btnReset").addEventListener("click",function(){
+  if(!armedReset){ armedReset=true; this.textContent="Tap again to reset to real seed"; setTimeout(function(){armedReset=false;$("#btnReset").textContent="Reset to real seed";},4000); return; }
+  armedReset=false; this.textContent="Reset to real seed";
+  state=seed(); state.inquiries.forEach(function(q){ var c=classify(q.message); q.kind=c.kind; q.why=c.why; });
+  renderRules(); renderAll(); toast("Real Demo Owner seed restored — offers, funnel, TO-FILL pipeline.");
+});
+$("#btnClear").addEventListener("click",function(){
+  if(!armedClear){ armedClear=true; this.textContent="Tap again to clear ALL"; setTimeout(function(){armedClear=false;$("#btnClear").textContent="Clear all";},4000); return; }
+  armedClear=false; this.textContent="Clear all";
+  var rules=state.rules;
+  state={rules:rules,inquiries:[],drafts:[],quotes:[],appts:[],invoices:[],reviews:[],log:[{at:todayISO(0),text:"Book cleared by owner. Rules kept. Add the real pipeline."}]};
+  renderAll(); toast("Cleared. Rules kept — add the real pipeline.");
+});
+
+/* ============ paste import ============ */
+$("#btnPasteImport").addEventListener("click",function(){
+  var type=$("#importType").value;
+  var lines=$("#importText").value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
+  if(!lines.length){ toast("Paste at least one line first."); return; }
+  var ok=0,bad=0;
+  lines.forEach(function(line){
+    var p=line.split("|").map(function(s){return s.trim();});
+    try{
+      if(type==="inquiry"&&p.length>=2){ var c=classify(p.slice(1).join(" | ")); state.inquiries.unshift({id:uid(),name:p[0],channel:"Imported",message:p.slice(1).join(" | "),date:todayISO(0),status:"open",kind:c.kind,why:c.why}); ok++; }
+      else if(type==="quote"&&p.length>=4){ state.quotes.unshift({id:uid(),client:p[0],job:p[1],amount:Number(p[2].replace(/[^0-9.]/g,""))||0,sent:p[3],status:"open",nudges:0}); ok++; }
+      else if(type==="appt"&&p.length>=3){ state.appts.unshift({id:uid(),client:p[0],job:p[1],date:p[2],time:p[3]||"09:00",status:"booked"}); ok++; }
+      else if(type==="invoice"&&p.length>=4){ state.invoices.unshift({id:uid(),client:p[0],job:p[1],amount:Number(p[2].replace(/[^0-9.]/g,""))||0,due:p[3],status:"unpaid",chases:0}); ok++; }
+      else bad++;
+    }catch(e){ bad++; }
+  });
+  log("Paste import: "+ok+" "+type+" record(s) filed"+(bad?", "+bad+" line(s) skipped":"")+".");
+  $("#importText").value=""; renderAll();
+  toast(ok+" imported"+(bad?" · "+bad+" skipped (check format)":"")+".");
+});
+
+/* ============ command line ============ */
+function runCommand(){
+  var raw=$("#cmdInput").value.trim(); if(!raw) return;
+  var cmd=raw.toLowerCase(), out="";
+  if(cmd==="brief"||cmd.indexOf("brief")===0){ out=briefText(); }
+  else if(cmd.indexOf("exception")>-1){
+    var ex=exceptions();
+    out=ex.length?("EXCEPTIONS NEEDING YOUR JUDGMENT ("+ex.length+")\n"+ex.map(function(q){return "• "+q.name+" — "+q.why+"\n  “"+q.message+"”";}).join("\n"))
+      :"No exceptions. Every open inquiry follows a rule.";
+  }
+  else if(cmd.indexOf("overdue")>-1){
+    var qd=state.quotes.filter(quoteDue), ic=state.invoices.filter(invChaseDue);
+    out="OVERDUE\nQuotes past nudge date: "+qd.length+(qd.length?"\n"+qd.map(function(q){return "• "+q.client+" — "+money(q.amount)+", "+quoteAge(q)+"d quiet";}).join("\n"):"")+
+      "\nInvoices past chase date: "+ic.length+(ic.length?"\n"+ic.map(function(v){return "• "+v.client+" — "+money(v.amount)+", "+invOverdueDays(v)+"d overdue";}).join("\n"):"");
+  }
+  else if(cmd.indexOf("draft")>-1){
+    var p=pendingDrafts();
+    out=p.length?("AWAITING YOUR YES ("+p.length+")\n"+p.map(function(d){return "• "+d.kind+" → "+d.to;}).join("\n")+"\nOpen the Draft Queue to approve, edit, or reject.")
+      :"Draft queue is clear. Nothing awaits your yes.";
+  }
+  else if(cmd.indexOf("money")>-1||cmd.indexOf("outstanding")>-1||cmd.indexOf("owed")>-1){
+    var un=state.invoices.filter(function(v){return v.status==="unpaid";});
+    out="MONEY OUTSTANDING: "+money(outstanding())+" across "+un.length+" invoice(s)"+
+      (un.length?"\n"+un.map(function(v){return "• "+v.client+" — "+money(v.amount)+", due "+fmtDate(v.due);}).join("\n"):"");
+  }
+  else if(cmd.indexOf("add inquiry:")===0){
+    var rest=raw.slice(raw.indexOf(":")+1).trim();
+    var parts=rest.split("|").map(function(s){return s.trim();});
+    if(parts.length>=2){
+      var c=classify(parts.slice(1).join(" | "));
+      state.inquiries.unshift({id:uid(),name:parts[0],channel:"Command line",message:parts.slice(1).join(" | "),date:todayISO(0),status:"open",kind:c.kind,why:c.why});
+      log("Inquiry added by command: "+parts[0]+" → "+c.kind+"."); renderAll();
+      out="Filed. "+parts[0]+" classified "+c.kind.toUpperCase()+" ("+c.why+")."+(c.kind==="routine"?" Draft the reply from the Inbox.":" Escalated to you — no draft made.");
+    } else out="Format: add inquiry: Name | message";
+  }
+  else if(cmd==="help"||cmd.indexOf("command")>-1){
+    out="COMMANDS\n• brief — full daily brief\n• exceptions — what needs your judgment\n• overdue — quiet quotes + late invoices\n• drafts — awaiting your yes\n• money — outstanding total\n• add inquiry: Name | message — file & classify\n\nEverything else lives in the tabs. Nothing sends without your approval.";
+  }
+  else out="Not a command I hold. Try: brief · exceptions · overdue · drafts · money · help\nOr: add inquiry: Name | message";
+  var box=$("#cmdOut"); box.textContent=out; box.classList.add("show");
+}
+$("#btnCmd").addEventListener("click",runCommand);
+$("#cmdInput").addEventListener("keydown",function(e){ if(e.key==="Enter") runCommand(); });
+
+/* ============ notifications (local only, no server) ============ */
+function notifyPayload(){
+  var now=Date.now(), lead=Number(state.rules.reminderLeadHours||24)*3600000;
+  var appts=state.appts.filter(function(a){return a.status==="booked"||a.status==="confirmed";})
+    .map(function(a){
+      var when=new Date(a.date+"T"+(a.time||"09:00")+":00").getTime();
+      return {title:"Appointment reminder — "+a.client,
+              body:a.job+" · "+fmtDate(a.date)+" at "+a.time+". Draft the reminder, approve it, send it yourself.",
+              at:when-lead, start:when};
+    }).filter(function(x){return x.start>now;})
+    .sort(function(x,y){return x.start-y.start;}).slice(0,10);
+  return {enabled:state.rules.notificationsEnabled!==false,
+          pending:pendingDrafts().length, exceptions:exceptions().length,
+          overdueQuotes:state.quotes.filter(quoteDue).length,
+          overdueInvoices:state.invoices.filter(invChaseDue).length,
+          appts:appts};
+}
+var notifySyncTimer=null;
+function syncNotifications(){
+  clearTimeout(notifySyncTimer);
+  notifySyncTimer=setTimeout(function(){
+    var payload=notifyPayload();
+    if(window.AndroidBridge && AndroidBridge.syncNotifications){
+      try{ AndroidBridge.syncNotifications(JSON.stringify(payload)); }catch(e){}
+    }
+    updateNotifyStatus();
+  },250);
+}
+function updateNotifyStatus(){
+  var el=$("#notifyStatus"), tog=$("#notifyToggle");
+  if(!el) return;
+  var on=state.rules.notificationsEnabled!==false;
+  if(tog) tog.checked=on;
+  var base="Daily brief (9:00 AM), appointment reminders ("+(state.rules.reminderLeadHours||24)+"h before), approvals waiting, and overdue quotes/invoices. No server, no internet.";
+  if(!on){ el.textContent="OFF. "+base; return; }
+  if(window.AndroidBridge && AndroidBridge.notificationStatus){
+    el.textContent=AndroidBridge.notificationStatus()+" "+base;
+  } else if("Notification" in window){
+    el.textContent=(Notification.permission==="granted"
+      ? "Browser notifications allowed. In this browser tab they fire while the page is open; the offline APK schedules them natively."
+      : "Tap Enable notifications to allow them. The offline APK schedules them natively on the phone.")+" "+base;
+  } else {
+    el.textContent="This browser has no Notification API. The offline APK schedules them natively on the phone. "+base;
+  }
+}
+$("#notifyToggle").addEventListener("change",function(){
+  state.rules.notificationsEnabled=this.checked;
+  log("Notifications turned "+(this.checked?"ON":"OFF")+" by owner.");
+  save(); syncNotifications();
+  toast(this.checked?"Notifications on — tap Enable if the phone asks for permission.":"Notifications off. Alarms cancelled.");
+});
+$("#btnNotifyEnable").addEventListener("click",function(){
+  if(window.AndroidBridge && AndroidBridge.requestNotifications){
+    AndroidBridge.requestNotifications();
+    setTimeout(updateNotifyStatus,600);
+  } else if("Notification" in window){
+    Notification.requestPermission().then(function(p){
+      updateNotifyStatus();
+      toast(p==="granted"?"Notifications enabled.":"Notifications not allowed — check browser site settings.");
+    });
+  } else toast("No Notification API in this browser. Use the offline APK for native notifications.");
+});
+$("#btnNotifyTest").addEventListener("click",function(){
+  var title="ARCHON VALET — test", body="Notifications work. Daily brief 9:00 AM · approvals waiting: "+pendingDrafts().length+" · overdue: "+overdueCount()+". Nothing sends without your approval.";
+  if(window.AndroidBridge && AndroidBridge.testNotification){
+    AndroidBridge.testNotification(title,body);
+  } else if("Notification" in window && Notification.permission==="granted"){
+    new Notification(title,{body:body});
+    toast("Test notification sent.");
+  } else if("Notification" in window){
+    Notification.requestPermission().then(function(p){
+      if(p==="granted"){ new Notification(title,{body:body}); toast("Test notification sent."); }
+      else toast("Notifications blocked — allow them first, then test again.");
+      updateNotifyStatus();
+    });
+  } else toast("No Notification API in this browser. Use the offline APK for native notifications.");
+});
+
+/* ============ init ============ */
+["formQuote","formAppt","formInvoice","formReview"].forEach(function(id){
+  var f=document.getElementById(id);
+  $all('input[type="date"]',f).forEach(function(i){ i.value=todayISO(0); });
+});
+renderRules();
+renderAll();
+</script>
+</body>
+</html>
